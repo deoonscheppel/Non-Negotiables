@@ -1,0 +1,48 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sheet Dashboard</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css"
+  />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 12px; }
+    table { width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Public Dashboard</h1>
+  <p>Search and filter the data using the table controls.</p>
+  <table id="data" class="display"></table>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script>
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQx3BqMvB2jSNorDZuHiDMV8nYkp5mJia4PSu2lZgw2kmjf1JbgG3b9c0DTLsi1ppK6OJs3hbfca0PC/pub?gid=1351354719&single=true&output=csv";
+
+    async function loadCsv(url) {
+      const response = await fetch(url);
+      const text = await response.text();
+      const rows = text.trim().split("\n").map((row) =>
+        row.split(",").map((cell) => cell.replace(/^"|"$/g, ""))
+      );
+      return rows;
+    }
+
+    loadCsv(CSV_URL).then((rows) => {
+      const [headers, ...data] = rows;
+      $("#data").DataTable({
+        data,
+        columns: headers.map((h) => ({ title: h })),
+        pageLength: 25,
+      });
+    });
+  </script>
+</body>
+</html>
+```
